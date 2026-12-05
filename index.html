@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Olfu-Gle</title>
+<style>
+:root{--p:#15803D;--a:#14532D;--bg:#F0FDF4;--fg:#14532D;--card:#fff;--muted:#475569;--line:#BBF7D0}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+section{max-width:480px;margin:auto;min-height:100dvh;padding:24px 16px;display:flex;flex-direction:column;gap:16px}
+[hidden]{display:none!important}
+h1{font-size:44px;line-height:1.1}h2{font-size:22px}
+.tag{align-self:flex-start;border:1px solid var(--fg);border-radius:99px;padding:2px 12px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+ul{padding-left:20px}
+label.check{display:flex;gap:12px;align-items:center;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--p)}
+button{font:inherit;font-weight:600;min-height:48px;padding:0 14px;border:0;border-radius:12px;background:var(--p);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--fg);border:1px solid var(--line)}
+button.next{background:var(--a)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.note{color:var(--muted);font-size:14px}
+#chat{height:100dvh;min-height:0;padding:12px 12px max(12px,env(safe-area-inset-bottom));gap:8px}
+.row{display:flex;gap:8px;align-items:center}.grow{flex:1;min-width:0}
+#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:80%;padding:8px 14px;border-radius:16px;overflow-wrap:anywhere;white-space:pre-wrap}
+.me{align-self:flex-end;background:var(--p);color:#fff}
+.them{align-self:flex-start;background:#fff;border:1px solid var(--line)}
+.sys{align-self:center;color:var(--muted);font-size:14px;text-align:center}
+#text{font:inherit;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid #94a3b8;width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body{background:#F0FDF4}
+#home{background:linear-gradient(180deg,#14532D 0,#15803D 220px,#F0FDF4 220px)}
+h1{font-weight:800;letter-spacing:-.02em}h1 span{color:var(--p)}
+.tag{background:#fff}
+form#join{display:flex;flex-direction:column;gap:16px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 12px 30px #14532d22}
+fieldset{border:0;padding:0;min-width:0}legend,.lbl{font-weight:600;margin-bottom:8px;display:block}
+#name,#text{font:inherit;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid #94a3b8;width:100%}
+.years{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.years label{position:relative;cursor:pointer}
+.years input{position:absolute;opacity:0}
+.years span{display:grid;place-items:center;min-height:48px;border:1px solid #94a3b8;border-radius:12px;font-weight:600}
+.years input:checked+span{background:var(--p);border-color:var(--p);color:#fff}
+.years input:focus-visible+span{outline:3px solid var(--a);outline-offset:2px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:center}
+#chat .top{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px}
+#chat .top button{padding:0 10px;font-size:14px;min-height:44px}
+#who{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#home>.tag,#home>h1,#home>h1 span,#home>h1+p{color:#fff}
+#home>.tag{background:transparent;border-color:#fff}
+#home{padding-top:16px;gap:12px}
+#home>h1+p{min-height:48px}
+#chat{background:#F0FDF4}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats b{display:block;font-size:28px}
+#reports{display:flex;flex-direction:column;gap:8px}
+#admin h1{font-size:28px}
+#news,#notice{overflow-wrap:anywhere}
+#news{font:inherit;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid #94a3b8;width:100%;margin-bottom:8px}
+#loading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.radar{position:relative;width:180px;height:180px;display:grid;place-items:center}
+.radar i{position:absolute;inset:0;border:3px solid var(--p);border-radius:50%;animation:ping 2.1s ease-out infinite both}
+.radar i:nth-child(2){animation-delay:.7s}.radar i:nth-child(3){animation-delay:1.4s}
+.radar b{width:48px;height:48px;border-radius:50%;background:var(--p)}
+@keyframes ping{from{transform:scale(.25);opacity:1}to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.radar i{animation:none;opacity:.3}.radar i:nth-child(2){transform:scale(.7)}.radar i:nth-child(3){transform:scale(.45)}}
+</style>
+</head>
+<body>
+<section id="home">
+  <h1>Olfu<span>-Gle</span></h1>
+  <p>Random one-on-one text chat for Fatima college students.</p>
+  <form id="join">
+    <label><span class="lbl">Your nickname</span><input id="name" required maxlength="20" autocomplete="off" placeholder="e.g. Sam"></label>
+    <fieldset><legend>Your year</legend><div class="years"><label><input type="radio" name="year" value="1st year" required><span>1st year</span></label><label><input type="radio" name="year" value="2nd year" required><span>2nd year</span></label><label><input type="radio" name="year" value="3rd year" required><span>3rd year</span></label><label><input type="radio" name="year" value="4th year+" required><span>4th year+</span></label></div></fieldset>
+    <label class="check"><input type="checkbox" id="ok" required> I am 18 or older and I agree to the rules.</label>
+    <button id="start">Find a stranger</button>
+  </form>
+  <details class="card"><summary>House rules</summary>
+    <ul>
+      <li>Be respectful. No harassment or hate.</li>
+      <li>No sexual content.</li>
+      <li>Don't share or ask for addresses, numbers or passwords.</li>
+      <li>Report anyone who breaks these rules.</li>
+    </ul>
+  </details>
+  <p class="note">Live chat is not open yet. Not affiliated with Our Lady of Fatima University.</p>
+</section>
+
+<section id="chat" hidden>
+  <div class="row top">
+    <div class="grow"><strong>Olfu-Gle</strong><span id="who"></span></div>
+    <button class="alt" id="report">Report</button>
+    <button class="alt" id="block">Block</button>
+    <button class="alt" id="end">Exit</button>
+  </div>
+  <div id="loading" role="status">
+    <div class="radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+    <h2>Finding a stranger…</h2>
+    <p class="note">Tap Exit to cancel.</p>
+  </div>
+  <div id="log" role="log" aria-live="polite"></div>
+  <form class="row" id="form">
+    <button type="button" class="next" id="next">Next</button>
+    <label class="grow"><span class="sr">Message</span><input id="text" placeholder="Type a message" maxlength="500" autocomplete="off"></label>
+    <button id="send">Send</button>
+  </form>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+let timers=[];
+const clear=()=>{timers.forEach(clearTimeout);timers=[];$('loading').hidden=true;$('log').hidden=false;$('next').disabled=false};
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function add(text,cls){const d=document.createElement('div');d.className=cls==='sys'?'sys':'msg '+cls;d.textContent=text;$('log').append(d);$('log').scrollTop=1e9}
+function enable(on){['text','send','report','block'].forEach(i=>$(i).disabled=!on)}
+function find(){clear();$('log').textContent='';$('text').value='';enable(false);
+  $('loading').hidden=false;$('log').hidden=true;$('next').disabled=true;
+  later(()=>{clear();add('No one to chat with yet. Live chat is not open.','sys')},4000)}
+function stop(msg){clear();enable(false);add(msg,'sys')}
+$('name').oninput=()=>$('name').setCustomValidity('');
+$('join').onsubmit=e=>{e.preventDefault();const name=$('name').value.trim();
+  if(!name){$('name').setCustomValidity('Enter a nickname.');$('name').reportValidity();return}
+  $('who').textContent=name+' · '+new FormData($('join')).get('year');
+  $('home').hidden=true;$('chat').hidden=false;find()};
+$('next').onclick=find;
+$('end').onclick=()=>{clear();$('chat').hidden=true;$('home').hidden=false};
+$('form').onsubmit=e=>e.preventDefault();
+</script>
+</body>
+</html>
