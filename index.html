@@ -78,7 +78,6 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <p>Random one-on-one text chat for Fatima college students.</p>
   <p class="card" id="notice" role="status" hidden></p>
   <form id="join">
-    <label id="codebox"><span class="lbl">Invite code</span><input id="code" maxlength="20" autocomplete="off" autocapitalize="characters" required></label>
     <label><span class="lbl">Your nickname</span><input id="name" required maxlength="20" autocomplete="off" placeholder="e.g. Sam"></label>
     <fieldset><legend>Your year</legend><div class="years"><label><input type="radio" name="year" value="1st year" required><span>1st year</span></label><label><input type="radio" name="year" value="2nd year" required><span>2nd year</span></label><label><input type="radio" name="year" value="3rd year" required><span>3rd year</span></label><label><input type="radio" name="year" value="4th year+" required><span>4th year+</span></label></div></fieldset>
     <label class="check"><input type="checkbox" id="ok" required> I am 18 or older and I agree to the rules.</label>
@@ -127,8 +126,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   </form>
   <div id="dash" hidden>
     <p id="count"></p>
-    <div class="card"><h2>Unused invite codes</h2><p id="codes"></p><button id="gen">Make 5 codes</button></div>
-    <form class="card" id="post">
+        <form class="card" id="post">
       <label class="check"><input type="checkbox" id="pause"> Pause matching</label>
       <label><span class="lbl">Announcement</span><input id="news" maxlength="120"></label><br>
       <button>Save settings</button>
@@ -175,7 +173,6 @@ let member=false;
 async function refreshHome(){
   try{
     const s=await rpc('status');member=s.member;
-    $('codebox').hidden=member;$('code').required=!member;
     const t=[s.banned?'You have been banned.':'',s.paused?'Matching is paused by the admin.':'',s.news].filter(Boolean).join(' ');
     $('notice').textContent=t;$('notice').hidden=!t;$('start').disabled=s.banned||s.paused;$('homeerr').textContent='';
   }catch(e){$('homeerr').textContent=e.message}
@@ -223,7 +220,7 @@ $('join').onsubmit=async e=>{
   if(!$('name').value.trim()){$('name').setCustomValidity('Enter a nickname.');$('name').reportValidity();return}
   $('start').disabled=true;$('homeerr').textContent='';
   try{
-    if(!member){await rpc('redeem',{p_code:$('code').value});member=true}
+    if(!member){await rpc('redeem',{p_code:''});member=true}
     $('home').hidden=true;$('chat').hidden=false;find();
   }catch(err){$('homeerr').textContent=err.message}
   $('start').disabled=false;
@@ -258,7 +255,6 @@ async function dash(){
     const d=await rpc('admin_overview',{},'admin');
     $('login').hidden=true;$('dash').hidden=false;
     $('count').textContent=d.members+' members · '+d.reports.length+' open reports';
-    $('codes').textContent=d.codes.join('\n')||'None yet.';
     $('pause').checked=d.paused;$('news').value=d.news;
     $('reports').textContent=d.reports.length?'':'No open reports.';
     d.reports.forEach(r=>$('reports').append(item(r.who+': '+(r.reason||'No reason given'),r.chat||'No messages.',[
@@ -274,7 +270,6 @@ $('login').onsubmit=async e=>{
   try{keep('admin',await post('/auth/v1/token?grant_type=password',{email:$('email').value,password:$('pw').value}));$('pw').value='';dash()}
   catch(err){$('adminerr').textContent=err.message}
 };
-$('gen').onclick=()=>adminDo('admin_new_codes',{});
 $('post').onsubmit=e=>{e.preventDefault();adminDo('admin_settings',{p_paused:$('pause').checked,p_news:$('news').value.trim()})};
 $('refresh').onclick=dash;
 $('logout').onclick=()=>{save('admin',null);dash()};
