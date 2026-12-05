@@ -3,115 +3,186 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="theme-color" content="#0E3B2C">
 <title>Olfu-Gle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
 <style>
-:root{--p:#15803D;--a:#14532D;--bg:#F0FDF4;--fg:#14532D;--card:#fff;--muted:#475569;--line:#BBF7D0}
+:root{
+  --forest:#0E3B2C;--leaf:#17784F;--mint:#E7F1EA;--paper:#F6F9F5;
+  --gold:#F4B32E;--gold-d:#C98A0C;--ink:#10231B;--soft:#56685F;--line:#D3E2D7;--bad:#B42318;
+  --r-lg:28px;--r:18px;--r-sm:12px;
+}
 *{box-sizing:border-box;margin:0}
-body{font:16px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg)}
-section{max-width:480px;margin:auto;min-height:100dvh;padding:24px 16px;display:flex;flex-direction:column;gap:16px}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif;font-optical-sizing:auto;background:var(--paper);color:var(--ink)}
 [hidden]{display:none!important}
-h1{font-size:44px;line-height:1.1}h2{font-size:22px}
-.tag{align-self:flex-start;border:1px solid var(--fg);border-radius:99px;padding:2px 12px;font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-ul{padding-left:20px}
-label.check{display:flex;gap:12px;align-items:center;min-height:44px}
-input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--p)}
-button{font:inherit;font-weight:600;min-height:48px;padding:0 14px;border:0;border-radius:12px;background:var(--p);color:#fff;cursor:pointer}
-button.alt{background:#fff;color:var(--fg);border:1px solid var(--line)}
-button.next{background:var(--a)}
-button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid var(--a);outline-offset:2px}
-.note{color:var(--muted);font-size:14px}
-#chat{height:100dvh;min-height:0;padding:12px 12px max(12px,env(safe-area-inset-bottom));gap:8px}
-.row{display:flex;gap:8px;align-items:center}.grow{flex:1;min-width:0}
-#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:80%;padding:8px 14px;border-radius:16px;overflow-wrap:anywhere;white-space:pre-wrap}
-.me{align-self:flex-end;background:var(--p);color:#fff}
-.them{align-self:flex-start;background:#fff;border:1px solid var(--line)}
-.sys{align-self:center;color:var(--muted);font-size:14px;text-align:center}
-#text{font:inherit;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid #94a3b8;width:100%}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-body{background:#F0FDF4}
-#home{background:linear-gradient(180deg,#14532D 0,#15803D 220px,#F0FDF4 220px)}
-h1{font-weight:800;letter-spacing:-.02em}h1 span{color:var(--p)}
-.tag{background:#fff}
-form#join{display:flex;flex-direction:column;gap:16px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 12px 30px #14532d22}
-fieldset{border:0;padding:0;min-width:0}legend,.lbl{font-weight:600;margin-bottom:8px;display:block}
-#name,#text{font:inherit;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid #94a3b8;width:100%}
-.years{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+section{max-width:520px;margin:0 auto;min-height:100dvh}
+
+/* ---------- buttons ---------- */
+button{min-height:48px;padding:0 18px;border:0;border-radius:var(--r-sm);background:var(--leaf);color:#fff;font-weight:650;cursor:pointer;transition:transform .08s,background .15s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button.alt{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.big{width:100%;min-height:58px;font-size:18px;font-weight:750;background:var(--gold);color:var(--forest);border-radius:var(--r);box-shadow:0 4px 0 var(--gold-d)}
+.big:active{box-shadow:0 1px 0 var(--gold-d);transform:translateY(3px)}
+
+/* ---------- home ---------- */
+#home{display:flex;flex-direction:column}
+.hero{background:var(--forest);color:#fff;padding:20px 20px 64px;border-radius:0 0 var(--r-lg) var(--r-lg);position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:var(--leaf);opacity:.55}
+.topline{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.01em}
+.online{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:6px 12px 6px 10px;border-radius:99px;background:#ffffff1a}
+.online::before{content:'';width:9px;height:9px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 3px #4ADE8040;animation:beat 2s ease-in-out infinite}
+@keyframes beat{50%{box-shadow:0 0 0 6px #4ADE8000}}
+.hero h1{font-size:clamp(44px,13vw,64px);line-height:.95;font-weight:800;letter-spacing:-.035em;margin:36px 0 12px;position:relative;z-index:1;font-variation-settings:'opsz' 96}
+.hero p.sub{color:#CFE5D8;max-width:30ch;font-size:17px;position:relative;z-index:1}
+.demo{display:flex;flex-direction:column;gap:6px;margin-top:24px;position:relative;z-index:1}
+.demo span{max-width:75%;padding:8px 14px;border-radius:18px;font-size:15px;opacity:0;animation:pop .35s cubic-bezier(.2,1.4,.4,1) forwards}
+.demo .l{align-self:flex-start;background:#fff;color:var(--ink);border-bottom-left-radius:6px;animation-delay:.3s}
+.demo .r{align-self:flex-end;background:var(--gold);color:var(--forest);border-bottom-right-radius:6px;animation-delay:1.1s}
+.demo .l2{animation-delay:1.9s}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+
+.body{padding:0 16px 32px;display:flex;flex-direction:column;gap:14px;margin-top:-40px;position:relative;z-index:2}
+#notice{background:#FFF7E0;border:1.5px solid #F4D27A;color:#5B4100;border-radius:var(--r);padding:12px 16px;font-weight:550;overflow-wrap:anywhere}
+form#join{background:#fff;border-radius:var(--r-lg);padding:20px;display:flex;flex-direction:column;gap:18px;box-shadow:0 18px 40px -18px #0E3B2C55}
+.lbl,legend{display:block;font-weight:700;font-size:15px;margin-bottom:8px}
+fieldset{border:0;padding:0;min-width:0}
+#name,#text,#email,#pw,#news,#askbody{width:100%;min-height:52px;padding:0 16px;border-radius:var(--r-sm);border:1.5px solid var(--line);background:var(--paper);font-size:16px;transition:border-color .15s,background .15s}
+#name:focus,#text:focus,#email:focus,#pw:focus,#news:focus,#askbody:focus{outline:none;border-color:var(--leaf);background:#fff}
+.years{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--mint);padding:5px;border-radius:14px}
 .years label{position:relative;cursor:pointer}
-.years input{position:absolute;opacity:0}
-.years span{display:grid;place-items:center;min-height:48px;border:1px solid #94a3b8;border-radius:12px;font-weight:600}
-.years input:checked+span{background:var(--p);border-color:var(--p);color:#fff}
-.years input:focus-visible+span{outline:3px solid var(--a);outline-offset:2px}
-details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:center}
-#chat .top{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px}
-#chat .top button{padding:0 10px;font-size:14px;min-height:44px}
-#who{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#home>.tag,#home>h1,#home>h1 span,#home>h1+p{color:#fff}
-#home>.tag{background:transparent;border-color:#fff}
-#home{padding-top:16px;gap:12px}
-#home>h1+p{min-height:48px}
-#chat{background:#F0FDF4}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats b{display:block;font-size:28px}
-#reports{display:flex;flex-direction:column;gap:8px}
-#admin h1{font-size:28px}
-#news,#notice{overflow-wrap:anywhere}
-#news{font:inherit;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid #94a3b8;width:100%;margin-bottom:8px}
-#loading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
-.radar{position:relative;width:180px;height:180px;display:grid;place-items:center}
-.radar i{position:absolute;inset:0;border:3px solid var(--p);border-radius:50%;animation:ping 2.1s ease-out infinite both}
+.years input{position:absolute;opacity:0;pointer-events:none}
+.years span{display:grid;place-items:center;min-height:44px;border-radius:10px;font-weight:650;font-size:14px;color:var(--soft);text-align:center;line-height:1.1;transition:background .15s,color .15s}
+.years input:checked+span{background:var(--forest);color:#fff}
+.years input:focus-visible+span{outline:3px solid var(--gold);outline-offset:1px}
+label.check{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--soft);cursor:pointer}
+label.check input{width:22px;height:22px;flex:none;accent-color:var(--leaf);margin-top:1px}
+.err{color:var(--bad);font-weight:600;font-size:15px}
+.err:empty{display:none}
+
+details.fold{background:#fff;border:1.5px solid var(--line);border-radius:var(--r)}
+details.fold summary{list-style:none;cursor:pointer;padding:16px 18px;font-weight:700;display:flex;justify-content:space-between;align-items:center;min-height:56px}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary::after{content:'';width:9px;height:9px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+details.fold[open] summary::after{transform:rotate(-135deg) translateX(-2px)}
+details.fold summary small{display:block;font-weight:450;color:var(--soft);font-size:14px}
+.fold-in{padding:0 18px 18px}
+.rules{list-style:none;padding:0;display:grid;gap:10px}
+.rules li{padding-left:28px;position:relative}
+.rules li::before{content:'';position:absolute;left:4px;top:7px;width:10px;height:10px;border-radius:3px;background:var(--gold);transform:rotate(45deg)}
+#askbody{min-height:110px;padding:12px 16px;resize:vertical;display:block}
+#askform{display:flex;flex-direction:column;gap:10px}
+#askform .ok{background:var(--mint);color:var(--forest);font-weight:650;padding:10px 14px;border-radius:var(--r-sm)}
+.note{color:var(--soft);font-size:13.5px;line-height:1.5}
+.foot{padding:4px 4px 0;display:grid;gap:6px}
+
+/* ---------- chat ---------- */
+#chat{height:100dvh;display:flex;flex-direction:column;background:var(--paper)}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;background:var(--forest);color:#fff}
+.bar .who{flex:1;min-width:0}
+.bar strong{display:block;font-size:17px;font-weight:750;line-height:1.2}
+#who{display:block;font-size:13px;color:#BFD9CA;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar button{min-height:40px;padding:0 12px;font-size:14px;background:#ffffff1a;color:#fff;border-radius:10px}
+.bar button#end{background:#fff;color:var(--forest)}
+#loading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#loading h2{font-size:24px;font-weight:750;letter-spacing:-.01em}
+#loading .online{background:var(--mint);color:var(--forest)}
+.radar{position:relative;width:170px;height:170px;display:grid;place-items:center;margin-bottom:6px}
+.radar i{position:absolute;inset:0;border:2.5px solid var(--leaf);border-radius:50%;animation:ping 2.1s ease-out infinite both}
 .radar i:nth-child(2){animation-delay:.7s}.radar i:nth-child(3){animation-delay:1.4s}
-.radar b{width:48px;height:48px;border-radius:50%;background:var(--p)}
-@keyframes ping{from{transform:scale(.25);opacity:1}to{transform:scale(1);opacity:0}}
-@media (prefers-reduced-motion:reduce){.radar i{animation:none;opacity:.3}.radar i:nth-child(2){transform:scale(.7)}.radar i:nth-child(3){transform:scale(.45)}}
-.err{color:#b91c1c;font-weight:600;min-height:24px}
-#code,#email,#pw,#news{font:inherit;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid #94a3b8;width:100%}
-#admin h1{font-size:28px}#admin pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin:8px 0}
-#dash,#login,#reports,#bans{display:flex;flex-direction:column;gap:12px}#codes{font:600 18px/2 ui-monospace,monospace;user-select:all;white-space:pre-wrap}
-#notice,#who{overflow-wrap:anywhere}
+.radar b{width:64px;height:52px;border-radius:20px 20px 20px 6px;background:var(--gold);position:relative}
+.radar b::before{content:'';position:absolute;inset:0;background:radial-gradient(circle,var(--forest) 3.5px,transparent 4px) center/13px 12px repeat-x;margin:0 13px}
+@keyframes ping{from{transform:scale(.3);opacity:1}to{transform:scale(1);opacity:0}}
+#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:16px 12px}
+.msg{max-width:78%;padding:9px 14px;border-radius:20px;overflow-wrap:anywhere;white-space:pre-wrap;font-size:16px;line-height:1.4;animation:pop .2s ease-out}
+.me{align-self:flex-end;background:var(--leaf);color:#fff;border-bottom-right-radius:6px}
+.them{align-self:flex-start;background:#fff;border:1.5px solid var(--line);border-bottom-left-radius:6px}
+.sys{align-self:center;max-width:90%;text-align:center;font-size:13.5px;color:var(--soft);background:var(--mint);padding:6px 14px;border-radius:99px;margin:6px 0}
+#form{display:flex;gap:8px;align-items:center;padding:10px 10px max(10px,env(safe-area-inset-bottom));background:#fff;border-top:1.5px solid var(--line)}
+#form .grow{flex:1;min-width:0}
+#text{border-radius:99px;min-height:48px}
+#next{background:var(--gold);color:var(--forest);border-radius:99px;padding:0 16px}
+#send{border-radius:99px;padding:0 18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ---------- admin ---------- */
+#admin{padding:24px 16px 40px;display:flex;flex-direction:column;gap:16px}
+#admin h1{font-size:32px;font-weight:800;letter-spacing:-.02em}
+#admin h2{font-size:19px;font-weight:750;margin-top:8px}
+#login,#dash,#reports,#bans,#inbox{display:flex;flex-direction:column;gap:12px}
+#count{font-weight:650;color:var(--leaf)}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:16px;overflow-wrap:anywhere}
+.card pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 inherit;background:var(--paper);border-radius:var(--r-sm);padding:10px 12px;margin:10px 0}
+.row{display:flex;gap:8px;align-items:center}.grow{flex:1;min-width:0}
+#post label.check{color:var(--ink);margin-bottom:12px}
+#admin a{color:var(--leaf);font-weight:650}
+
+@media (min-width:560px){.hero{border-radius:0 0 var(--r-lg) var(--r-lg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.demo span{opacity:1}.radar i:nth-child(1){opacity:.5}.radar i:nth-child(2){transform:scale(.7);opacity:.4}.radar i:nth-child(3){transform:scale(.45);opacity:.3}}
 </style>
 </head>
 <body>
 <section id="home">
-  <h1>Olfu<span>-Gle</span></h1>
-  <p>Random one-on-one text chat for Fatima college students.</p>
-  <p class="card" id="notice" role="status" hidden></p>
-  <form id="join">
-    <label><span class="lbl">Your nickname</span><input id="name" required maxlength="20" autocomplete="off" placeholder="e.g. Sam"></label>
-    <fieldset><legend>Your year</legend><div class="years"><label><input type="radio" name="year" value="1st year" required><span>1st year</span></label><label><input type="radio" name="year" value="2nd year" required><span>2nd year</span></label><label><input type="radio" name="year" value="3rd year" required><span>3rd year</span></label><label><input type="radio" name="year" value="4th year+" required><span>4th year+</span></label></div></fieldset>
-    <label class="check"><input type="checkbox" id="ok" required> I am 18 or older and I agree to the rules.</label>
-    <p class="err" id="homeerr" role="alert"></p>
-    <button id="start">Find a stranger</button>
-  </form>
-  <details class="card"><summary>House rules</summary>
-    <ul>
-      <li>Be respectful. No harassment or hate.</li>
-      <li>No sexual content.</li>
-      <li>Don't share or ask for addresses, numbers or passwords.</li>
-      <li>Report anyone who breaks these rules.</li>
-    </ul>
-  </details>
-  <p class="note">Privacy: your nickname, year and messages are stored to run the chat. Ended chats are cleared after about a day, when others use the site. If someone reports a chat, the admin can read its last 30 messages.</p>
-  <p class="note">Not affiliated with Our Lady of Fatima University.</p>
+  <header class="hero">
+    <div class="topline"><span class="brand">Olfu-Gle</span><span class="online" role="status"><span class="ocount">…</span>&nbsp;online</span></div>
+    <h1>Talk to a random Fatimanian.</h1>
+    <p class="sub">Anonymous one-on-one text chat for Fatima college students. No account needed.</p>
+    <div class="demo" aria-hidden="true"><span class="l">Hi! Anong course mo?</span><span class="r">HM, 1st year. Ikaw?</span><span class="l l2">Nursing! Same campus?</span></div>
+  </header>
+  <div class="body">
+    <p id="notice" role="status" hidden></p>
+    <form id="join">
+      <label><span class="lbl">Pick a nickname</span><input id="name" required maxlength="20" autocomplete="off" placeholder="e.g. Sam"></label>
+      <fieldset><legend>Your year</legend><div class="years"><label><input type="radio" name="year" value="1st year" required><span>1st</span></label><label><input type="radio" name="year" value="2nd year" required><span>2nd</span></label><label><input type="radio" name="year" value="3rd year" required><span>3rd</span></label><label><input type="radio" name="year" value="4th year+" required><span>4th+</span></label></div></fieldset>
+      <label class="check"><input type="checkbox" id="ok" required> I'm 18 or older and I agree to the house rules.</label>
+      <p class="err" id="homeerr" role="alert"></p>
+      <button class="big" id="start">Find a stranger</button>
+    </form>
+    <details class="fold"><summary><span>House rules<small>Four rules that keep this fun</small></span></summary>
+      <div class="fold-in"><ul class="rules">
+        <li>Be respectful. No harassment or hate.</li>
+        <li>No sexual content.</li>
+        <li>Don't share or ask for addresses, numbers or passwords.</li>
+        <li>Report anyone who breaks these rules.</li>
+      </ul></div>
+    </details>
+    <details class="fold" id="ask"><summary><span>Message the admin<small>Requests, bug reports, appeals</small></span></summary>
+      <div class="fold-in"><form id="askform">
+        <label><span class="sr">Your message</span><textarea id="askbody" maxlength="300" required placeholder="e.g. Please unban me, I found a bug, a suggestion…"></textarea></label>
+        <p class="note">Don't include passwords or phone numbers. One message per minute.</p>
+        <p class="err" id="askerr" role="alert"></p>
+        <button id="asksend">Send to admin</button>
+      </form></div>
+    </details>
+    <div class="foot">
+      <p class="note">Privacy: your nickname, year and messages are stored to run the chat. Ended chats are cleared after about a day. If someone reports a chat, the admin can read its last 30 messages.</p>
+      <p class="note">Not affiliated with Our Lady of Fatima University.</p>
+    </div>
+  </div>
 </section>
 
 <section id="chat" hidden>
-  <div class="row top">
-    <div class="grow"><strong>Olfu-Gle</strong><span id="who"></span></div>
-    <button class="alt" id="report">Report</button>
-    <button class="alt" id="block">Block</button>
-    <button class="alt" id="end">Exit</button>
+  <div class="bar">
+    <div class="who"><strong>Olfu-Gle</strong><span id="who"></span></div>
+    <button id="report">Report</button>
+    <button id="block">Block</button>
+    <button id="end">Exit</button>
   </div>
   <div id="loading" role="status">
     <div class="radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
     <h2>Finding a stranger…</h2>
+    <p class="online"><span class="ocount">…</span>&nbsp;online now</p>
     <p class="note">Tap Exit to cancel.</p>
   </div>
   <div id="log" role="log" aria-live="polite"></div>
-  <form class="row" id="form">
-    <button type="button" class="next" id="next">Next</button>
-    <label class="grow"><span class="sr">Message</span><input id="text" placeholder="Type a message" maxlength="500" autocomplete="off"></label>
+  <form id="form">
+    <button type="button" id="next">Next</button>
+    <label class="grow"><span class="sr">Message</span><input id="text" placeholder="Type a message" maxlength="500" autocomplete="off" enterkeyhint="send"></label>
     <button id="send">Send</button>
   </form>
 </section>
@@ -119,22 +190,22 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <section id="admin" hidden>
   <h1>Admin</h1>
   <p class="err" id="adminerr" role="alert"></p>
-  <form id="login">
+  <form id="login" class="card">
     <label><span class="lbl">Email</span><input id="email" type="email" required autocomplete="username"></label>
     <label><span class="lbl">Password</span><input id="pw" type="password" required autocomplete="current-password"></label>
     <button>Log in</button>
   </form>
   <div id="dash" hidden>
     <p id="count"></p>
-        <form class="card" id="post">
+    <form class="card" id="post">
       <label class="check"><input type="checkbox" id="pause"> Pause matching</label>
-      <label><span class="lbl">Announcement</span><input id="news" maxlength="120"></label><br>
-      <button>Save settings</button>
+      <label><span class="lbl">Announcement</span><input id="news" maxlength="120" placeholder="Shown on the home page. Leave empty for none."></label>
+      <button style="margin-top:12px;width:100%">Save settings</button>
     </form>
+    <h2>Messages to admin</h2><div id="inbox"></div>
     <h2>Reports</h2><div id="reports"></div>
     <h2>Banned</h2><div id="bans"></div>
-    <button class="alt" id="refresh">Refresh</button>
-    <button class="alt" id="logout">Log out</button>
+    <div class="row"><button class="alt grow" id="refresh">Refresh</button><button class="alt grow" id="logout">Log out</button></div>
   </div>
   <a href="#">Back to home</a>
 </section>
@@ -187,7 +258,7 @@ function stop(){run++;clearTimeout(timer)}
 async function find(){
   stop();const me=run;room=null;last=0;$('log').textContent='';$('text').value='';controls(false);searching(true);$('next').disabled=true;
   const name=$('name').value.trim(),year=new FormData($('join')).get('year');
-  $('who').textContent=name+' · '+year;
+  $('who').textContent='Looking for someone…';
   try{await rpc('leave_chat')}catch(e){return fail(me,e)}
   if(me!==run)return;
   $('next').disabled=false;
@@ -197,7 +268,7 @@ async function find(){
       if(me!==run)return;
       if(m.waiting){timer=setTimeout(look,2000);return}
       room=m.room;searching(false);controls(true);
-      add('You are chatting with '+m.nick+' · '+m.year+'. Say hi!','sys');
+      $('who').textContent='Chatting with '+m.nick+', '+m.year;add('You matched with '+m.nick+' ('+m.year+'). Say hi!','sys');
       listen(me);
     }catch(e){fail(me,e)}
   })();
@@ -208,7 +279,7 @@ async function listen(me){
     const d=await rpc('poll',{p_room:room,p_after:last});
     if(me!==run)return;
     d.messages.forEach(m=>{if(m.id>last){last=m.id;add(m.body,m.mine?'me':'them')}});
-    if(d.ended){controls(false);add('The chat ended. Tap Next to find someone else.','sys');return}
+    if(d.ended){controls(false);$('who').textContent='Chat ended';add('The chat ended. Tap Next to find someone else.','sys');return}
   }catch(e){if(me!==run)return;if(e.status>=400&&e.status<500){controls(false);add(e.message,'sys');return}}
   timer=setTimeout(()=>listen(me),1500);
 }
@@ -245,7 +316,7 @@ function item(title,body,buttons){
   const p=document.createElement('p');p.textContent=title;c.append(p);
   if(body){const pre=document.createElement('pre');pre.textContent=body;c.append(pre)}
   const row=document.createElement('div');row.className='row';
-  buttons.forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.className='grow';b.textContent=label;b.onclick=fn;row.append(b)});
+  buttons.forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.className=label==='Ban'?'grow':'grow alt';b.textContent=label;b.onclick=fn;row.append(b)});
   c.append(row);return c;
 }
 async function dash(){
@@ -262,7 +333,15 @@ async function dash(){
       ['Dismiss',()=>adminDo('admin_resolve',{p_report:r.id,p_ban:false})]])));
     $('bans').textContent=d.banned.length?'':'Nobody is banned.';
     d.banned.forEach(u=>$('bans').append(item(u.nick||'Unnamed member','',[['Unban',()=>adminDo('admin_unban',{p_user:u.id})]])));
+    loadInbox();
   }catch(e){$('adminerr').textContent=e.message;$('login').hidden=false;$('dash').hidden=true}
+}
+async function loadInbox(){
+  try{
+    const list=await rpc('admin_requests',{},'admin')||[];
+    $('inbox').textContent=list.length?'':'No messages.';
+    list.forEach(m=>$('inbox').append(item((m.nick||'Someone')+' · '+new Date(m.created_at).toLocaleString(),m.body,[['Done',()=>adminDo('admin_close_request',{p_id:m.id})]])));
+  }catch(e){$('inbox').textContent='Could not load messages: '+e.message}
 }
 async function adminDo(name,args){try{await rpc(name,args,'admin');await dash()}catch(e){$('adminerr').textContent=e.message}}
 $('login').onsubmit=async e=>{
@@ -274,12 +353,32 @@ $('post').onsubmit=e=>{e.preventDefault();adminDo('admin_settings',{p_paused:$('
 $('refresh').onclick=dash;
 $('logout').onclick=()=>{save('admin',null);dash()};
 
+/* ---------- online count ---------- */
+async function ping(){
+  if(document.hidden||location.hash==='#admin')return;
+  try{const n=await rpc('ping');document.querySelectorAll('.ocount').forEach(e=>e.textContent=n)}catch{}
+}
+setInterval(ping,20000);
+document.addEventListener('visibilitychange',ping);
+
+/* ---------- message the admin ---------- */
+$('askform').onsubmit=async e=>{
+  e.preventDefault();const body=$('askbody').value.trim();if(!body)return;
+  $('asksend').disabled=true;$('askerr').textContent='';
+  try{
+    await rpc('send_request',{p_nick:$('name').value.trim(),p_body:body});
+    $('askbody').value='';$('askerr').textContent='';
+    const ok=document.createElement('p');ok.className='ok';ok.textContent='Sent! The admin will see your message.';$('askform').append(ok);setTimeout(()=>ok.remove(),5000);
+  }catch(err){$('askerr').textContent=err.message}
+  $('asksend').disabled=false;
+};
+
 function route(){
   const admin=location.hash==='#admin';
   stop();$('admin').hidden=!admin;$('home').hidden=admin;$('chat').hidden=true;
   admin?dash():refreshHome();
 }
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',route);route();ping();
 </script>
 </body>
 </html>
