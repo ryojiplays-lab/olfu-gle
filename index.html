@@ -65,16 +65,24 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .radar b{width:48px;height:48px;border-radius:50%;background:var(--p)}
 @keyframes ping{from{transform:scale(.25);opacity:1}to{transform:scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.radar i{animation:none;opacity:.3}.radar i:nth-child(2){transform:scale(.7)}.radar i:nth-child(3){transform:scale(.45)}}
+.err{color:#b91c1c;font-weight:600;min-height:24px}
+#code,#email,#pw,#news{font:inherit;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid #94a3b8;width:100%}
+#admin h1{font-size:28px}#admin pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin:8px 0}
+#dash,#login,#reports,#bans{display:flex;flex-direction:column;gap:12px}#codes{font:600 18px/2 ui-monospace,monospace;user-select:all;white-space:pre-wrap}
+#notice,#who{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <section id="home">
   <h1>Olfu<span>-Gle</span></h1>
   <p>Random one-on-one text chat for Fatima college students.</p>
+  <p class="card" id="notice" role="status" hidden></p>
   <form id="join">
+    <label id="codebox"><span class="lbl">Invite code</span><input id="code" maxlength="20" autocomplete="off" autocapitalize="characters" required></label>
     <label><span class="lbl">Your nickname</span><input id="name" required maxlength="20" autocomplete="off" placeholder="e.g. Sam"></label>
     <fieldset><legend>Your year</legend><div class="years"><label><input type="radio" name="year" value="1st year" required><span>1st year</span></label><label><input type="radio" name="year" value="2nd year" required><span>2nd year</span></label><label><input type="radio" name="year" value="3rd year" required><span>3rd year</span></label><label><input type="radio" name="year" value="4th year+" required><span>4th year+</span></label></div></fieldset>
     <label class="check"><input type="checkbox" id="ok" required> I am 18 or older and I agree to the rules.</label>
+    <p class="err" id="homeerr" role="alert"></p>
     <button id="start">Find a stranger</button>
   </form>
   <details class="card"><summary>House rules</summary>
@@ -85,7 +93,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <li>Report anyone who breaks these rules.</li>
     </ul>
   </details>
-  <p class="note">Live chat is not open yet. Not affiliated with Our Lady of Fatima University.</p>
+  <p class="note">Privacy: your nickname, year and messages are stored to run the chat. Ended chats are cleared after about a day, when others use the site. If someone reports a chat, the admin can read its last 30 messages.</p>
+  <p class="note">Not affiliated with Our Lady of Fatima University.</p>
 </section>
 
 <section id="chat" hidden>
@@ -108,25 +117,174 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   </form>
 </section>
 
+<section id="admin" hidden>
+  <h1>Admin</h1>
+  <p class="err" id="adminerr" role="alert"></p>
+  <form id="login">
+    <label><span class="lbl">Email</span><input id="email" type="email" required autocomplete="username"></label>
+    <label><span class="lbl">Password</span><input id="pw" type="password" required autocomplete="current-password"></label>
+    <button>Log in</button>
+  </form>
+  <div id="dash" hidden>
+    <p id="count"></p>
+    <div class="card"><h2>Unused invite codes</h2><p id="codes"></p><button id="gen">Make 5 codes</button></div>
+    <form class="card" id="post">
+      <label class="check"><input type="checkbox" id="pause"> Pause matching</label>
+      <label><span class="lbl">Announcement</span><input id="news" maxlength="120"></label><br>
+      <button>Save settings</button>
+    </form>
+    <h2>Reports</h2><div id="reports"></div>
+    <h2>Banned</h2><div id="bans"></div>
+    <button class="alt" id="refresh">Refresh</button>
+    <button class="alt" id="logout">Log out</button>
+  </div>
+  <a href="#">Back to home</a>
+</section>
+
 <script>
+const URL_='https://gfedywhyvdoolnlinbyc.supabase.co';
+const KEY='sb_publishable_DcjwKZzSPSysMRrEGHU8uQ_0mMKFa7y';
 const $=id=>document.getElementById(id);
-let timers=[];
-const clear=()=>{timers.forEach(clearTimeout);timers=[];$('loading').hidden=true;$('log').hidden=false;$('next').disabled=false};
-const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const mem={};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||mem[k]}catch{return mem[k]}};
+const save=(k,v)=>{mem[k]=v;try{v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k)}catch{}};
+
+async function post(path,body,token){
+  const h={apikey:KEY,'Content-Type':'application/json'};if(token)h.Authorization='Bearer '+token;
+  let r;try{r=await fetch(URL_+path,{method:'POST',headers:h,body:JSON.stringify(body||{})})}catch{throw Error('No connection. Check your internet.')}
+  const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch{}
+  if(!r.ok){const e=Error((d&&(d.message||d.msg||d.error_description))||'Something went wrong.');e.status=r.status;throw e}
+  return d;
+}
+const keep=(k,d)=>{const s={a:d.access_token,r:d.refresh_token,x:Date.now()+(d.expires_in-60)*1000};save(k,s);return s};
+const pending={};
+function token(k){
+  return pending[k]||(pending[k]=(async()=>{
+    let s=load(k);
+    if(s&&Date.now()<s.x)return s.a;
+    if(s){try{return keep(k,await post('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.r})).a}
+      catch(e){if(!(e.status>=400&&e.status<500&&e.status!==429))throw e;save(k,null)}}
+    if(k==='admin')throw Error('Please log in.');
+    return keep(k,await post('/auth/v1/signup',{})).a;
+  })().finally(()=>delete pending[k]));
+}
+const rpc=async(name,args,k='user')=>post('/rest/v1/rpc/'+name,args,await token(k));
+
+/* ---------- home ---------- */
+let member=false;
+async function refreshHome(){
+  try{
+    const s=await rpc('status');member=s.member;
+    $('codebox').hidden=member;$('code').required=!member;
+    const t=[s.banned?'You have been banned.':'',s.paused?'Matching is paused by the admin.':'',s.news].filter(Boolean).join(' ');
+    $('notice').textContent=t;$('notice').hidden=!t;$('start').disabled=s.banned||s.paused;$('homeerr').textContent='';
+  }catch(e){$('homeerr').textContent=e.message}
+}
+
+/* ---------- chat ---------- */
+let run=0,room=null,last=0,timer;
 function add(text,cls){const d=document.createElement('div');d.className=cls==='sys'?'sys':'msg '+cls;d.textContent=text;$('log').append(d);$('log').scrollTop=1e9}
-function enable(on){['text','send','report','block'].forEach(i=>$(i).disabled=!on)}
-function find(){clear();$('log').textContent='';$('text').value='';enable(false);
-  $('loading').hidden=false;$('log').hidden=true;$('next').disabled=true;
-  later(()=>{clear();add('No one to chat with yet. Live chat is not open.','sys')},4000)}
-function stop(msg){clear();enable(false);add(msg,'sys')}
+function controls(open){$('text').disabled=$('send').disabled=!open;$('report').disabled=$('block').disabled=!room}
+function searching(on){$('loading').hidden=!on;$('log').hidden=on}
+function stop(){run++;clearTimeout(timer)}
+async function find(){
+  stop();const me=run;room=null;last=0;$('log').textContent='';$('text').value='';controls(false);searching(true);$('next').disabled=true;
+  const name=$('name').value.trim(),year=new FormData($('join')).get('year');
+  $('who').textContent=name+' · '+year;
+  try{await rpc('leave_chat')}catch(e){return fail(me,e)}
+  if(me!==run)return;
+  $('next').disabled=false;
+  (async function look(){
+    try{
+      const m=await rpc('find_chat',{p_nick:name,p_year:year});
+      if(me!==run)return;
+      if(m.waiting){timer=setTimeout(look,2000);return}
+      room=m.room;searching(false);controls(true);
+      add('You are chatting with '+m.nick+' · '+m.year+'. Say hi!','sys');
+      listen(me);
+    }catch(e){fail(me,e)}
+  })();
+}
+function fail(me,e){if(me!==run)return;searching(false);$('next').disabled=false;add(e.message,'sys')}
+async function listen(me){
+  try{
+    const d=await rpc('poll',{p_room:room,p_after:last});
+    if(me!==run)return;
+    d.messages.forEach(m=>{if(m.id>last){last=m.id;add(m.body,m.mine?'me':'them')}});
+    if(d.ended){controls(false);add('The chat ended. Tap Next to find someone else.','sys');return}
+  }catch(e){if(me!==run)return;if(e.status>=400&&e.status<500){controls(false);add(e.message,'sys');return}}
+  timer=setTimeout(()=>listen(me),1500);
+}
+function goHome(){stop();room=null;$('chat').hidden=true;$('home').hidden=false;rpc('leave_chat').catch(()=>{});refreshHome()}
+
 $('name').oninput=()=>$('name').setCustomValidity('');
-$('join').onsubmit=e=>{e.preventDefault();const name=$('name').value.trim();
-  if(!name){$('name').setCustomValidity('Enter a nickname.');$('name').reportValidity();return}
-  $('who').textContent=name+' · '+new FormData($('join')).get('year');
-  $('home').hidden=true;$('chat').hidden=false;find()};
+$('join').onsubmit=async e=>{
+  e.preventDefault();
+  if(!$('name').value.trim()){$('name').setCustomValidity('Enter a nickname.');$('name').reportValidity();return}
+  $('start').disabled=true;$('homeerr').textContent='';
+  try{
+    if(!member){await rpc('redeem',{p_code:$('code').value});member=true}
+    $('home').hidden=true;$('chat').hidden=false;find();
+  }catch(err){$('homeerr').textContent=err.message}
+  $('start').disabled=false;
+};
 $('next').onclick=find;
-$('end').onclick=()=>{clear();$('chat').hidden=true;$('home').hidden=false};
-$('form').onsubmit=e=>e.preventDefault();
+$('end').onclick=goHome;
+$('form').onsubmit=async e=>{
+  e.preventDefault();const t=$('text').value.trim();if(!t||!room||$('send').disabled)return;
+  $('text').value='';
+  try{await rpc('send_message',{p_room:room,p_body:t})}catch(err){$('text').value=t;add(err.message,'sys')}
+};
+async function act(name,args,done){
+  const me=run;
+  try{await rpc(name,args);if(me!==run)return;stop();controls(false);room=null;controls(false);add(done,'sys')}catch(e){add(e.message,'sys')}
+}
+$('report').onclick=()=>{const why=prompt('What happened? This sends the last 30 messages to the admin.');if(why!==null&&room)act('report_user',{p_room:room,p_reason:why},'Reported and blocked. Tap Next to continue.')};
+$('block').onclick=()=>{if(confirm('Block this person?')&&room)act('block_user',{p_room:room},'Blocked. Tap Next to continue.')};
+
+/* ---------- admin ---------- */
+function item(title,body,buttons){
+  const c=document.createElement('div');c.className='card';
+  const p=document.createElement('p');p.textContent=title;c.append(p);
+  if(body){const pre=document.createElement('pre');pre.textContent=body;c.append(pre)}
+  const row=document.createElement('div');row.className='row';
+  buttons.forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.className='grow';b.textContent=label;b.onclick=fn;row.append(b)});
+  c.append(row);return c;
+}
+async function dash(){
+  $('adminerr').textContent='';
+  if(!load('admin')){$('login').hidden=false;$('dash').hidden=true;return}
+  try{
+    const d=await rpc('admin_overview',{},'admin');
+    $('login').hidden=true;$('dash').hidden=false;
+    $('count').textContent=d.members+' members · '+d.reports.length+' open reports';
+    $('codes').textContent=d.codes.join('\n')||'None yet.';
+    $('pause').checked=d.paused;$('news').value=d.news;
+    $('reports').textContent=d.reports.length?'':'No open reports.';
+    d.reports.forEach(r=>$('reports').append(item(r.who+': '+(r.reason||'No reason given'),r.chat||'No messages.',[
+      ['Ban',()=>confirm('Ban '+r.who+'?')&&adminDo('admin_resolve',{p_report:r.id,p_ban:true})],
+      ['Dismiss',()=>adminDo('admin_resolve',{p_report:r.id,p_ban:false})]])));
+    $('bans').textContent=d.banned.length?'':'Nobody is banned.';
+    d.banned.forEach(u=>$('bans').append(item(u.nick||'Unnamed member','',[['Unban',()=>adminDo('admin_unban',{p_user:u.id})]])));
+  }catch(e){$('adminerr').textContent=e.message;$('login').hidden=false;$('dash').hidden=true}
+}
+async function adminDo(name,args){try{await rpc(name,args,'admin');await dash()}catch(e){$('adminerr').textContent=e.message}}
+$('login').onsubmit=async e=>{
+  e.preventDefault();$('adminerr').textContent='';
+  try{keep('admin',await post('/auth/v1/token?grant_type=password',{email:$('email').value,password:$('pw').value}));$('pw').value='';dash()}
+  catch(err){$('adminerr').textContent=err.message}
+};
+$('gen').onclick=()=>adminDo('admin_new_codes',{});
+$('post').onsubmit=e=>{e.preventDefault();adminDo('admin_settings',{p_paused:$('pause').checked,p_news:$('news').value.trim()})};
+$('refresh').onclick=dash;
+$('logout').onclick=()=>{save('admin',null);dash()};
+
+function route(){
+  const admin=location.hash==='#admin';
+  stop();$('admin').hidden=!admin;$('home').hidden=admin;$('chat').hidden=true;
+  admin?dash():refreshHome();
+}
+addEventListener('hashchange',route);route();
 </script>
 </body>
 </html>
