@@ -124,6 +124,19 @@ details.fold summary small{display:block;font-weight:450;color:var(--soft);font-
 
 @media (min-width:560px){.hero{border-radius:0 0 var(--r-lg) var(--r-lg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.demo span{opacity:1}.radar i:nth-child(1){opacity:.5}.radar i:nth-child(2){transform:scale(.7);opacity:.4}.radar i:nth-child(3){transform:scale(.45);opacity:.3}}
+.years.two{grid-template-columns:1fr 1fr}
+.w{display:flex;flex-direction:column;gap:3px;max-width:78%;flex:none}
+.w.mine{align-self:flex-end;align-items:flex-end}.w.theirs{align-self:flex-start;align-items:flex-start}
+.w .msg{max-width:100%;cursor:pointer}
+.quote{display:block;font-size:13px;opacity:.8;border-left:3px solid var(--gold);padding-left:8px;margin-bottom:4px;max-height:2.8em;overflow:hidden}
+.reacts{font-size:14px;background:#fff;border:1.5px solid var(--line);border-radius:99px;padding:0 8px}
+.reacts:empty{display:none}
+.actions{display:flex;flex-wrap:wrap;gap:4px;background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:4px}
+.actions button{min-height:44px;min-width:44px;padding:0 8px;background:transparent;color:var(--ink);font-size:20px}
+.actions button.rep{font-size:14px;background:var(--mint)}
+#replybar{display:flex;gap:8px;align-items:center;padding:6px 10px 6px 14px;background:var(--mint);font-size:14px}
+#replytext{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#replybar button{min-height:40px}
 </style>
 </head>
 <body>
@@ -139,6 +152,7 @@ details.fold summary small{display:block;font-weight:450;color:var(--soft);font-
     <form id="join">
       <label><span class="lbl">Pick a nickname</span><input id="name" required maxlength="20" autocomplete="off" placeholder="e.g. Sam"></label>
       <fieldset><legend>Your year</legend><div class="years"><label><input type="radio" name="year" value="1st year" required><span>1st</span></label><label><input type="radio" name="year" value="2nd year" required><span>2nd</span></label><label><input type="radio" name="year" value="3rd year" required><span>3rd</span></label><label><input type="radio" name="year" value="4th year+" required><span>4th+</span></label></div></fieldset>
+      <fieldset><legend>You are</legend><div class="years two"><label><input type="radio" name="gender" value="Male" required><span>Male</span></label><label><input type="radio" name="gender" value="Female" required><span>Female</span></label></div></fieldset>
       <label class="check"><input type="checkbox" id="ok" required> I'm 18 or older and I agree to the house rules.</label>
       <p class="err" id="homeerr" role="alert"></p>
       <button class="big" id="start">Find a stranger</button>
@@ -160,7 +174,7 @@ details.fold summary small{display:block;font-weight:450;color:var(--soft);font-
       </form></div>
     </details>
     <div class="foot">
-      <p class="note">Privacy: your nickname, year and messages are stored to run the chat. Ended chats are cleared after about a day. If someone reports a chat, the admin can read its last 30 messages.</p>
+      <p class="note">Privacy: your nickname, year, gender, messages and reactions are stored to run the chat. Ended chats are cleared after about a day. If someone reports a chat, the admin can read its last 30 messages.</p>
       <p class="note">Not affiliated with Our Lady of Fatima University.</p>
     </div>
   </div>
@@ -180,6 +194,7 @@ details.fold summary small{display:block;font-weight:450;color:var(--soft);font-
     <p class="note">Tap Exit to cancel.</p>
   </div>
   <div id="log" role="log" aria-live="polite"></div>
+  <div id="replybar" hidden><span id="replytext"></span><button type="button" class="alt" id="cancelreply">Cancel</button></div>
   <form id="form">
     <button type="button" id="next">Next</button>
     <label class="grow"><span class="sr">Message</span><input id="text" placeholder="Type a message" maxlength="500" autocomplete="off" enterkeyhint="send"></label>
@@ -251,24 +266,48 @@ async function refreshHome(){
 
 /* ---------- chat ---------- */
 let run=0,room=null,last=0,timer;
+const msgs=new Map(),EMOJIS=['❤️','😂','👍','😮','😢'];let replyTo=null;
+function setReply(id){replyTo=id;$('replybar').hidden=!id;$('replytext').textContent=id?'Replying to: '+msgs.get(id).body:''}
+function closeActions(){document.querySelectorAll('.actions').forEach(e=>e.remove())}
+function openActions(id){
+  const m=msgs.get(id),had=m.el.querySelector('.actions');closeActions();if(had||$('send').disabled)return;
+  const bar=document.createElement('div');bar.className='actions';
+  const btn=(label,aria,fn,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',aria);if(cls)b.className=cls;b.onclick=fn;bar.append(b)};
+  EMOJIS.forEach(e=>btn(e,'React '+e,async()=>{closeActions();try{await rpc('react',{p_message:id,p_emoji:e})}catch(err){add(err.message,'sys')}}));
+  btn('Reply','Reply',()=>{closeActions();setReply(id);$('text').focus()},'rep');
+  m.el.append(bar);bar.scrollIntoView({block:'nearest'});
+}
+function addMessage(m){
+  const w=document.createElement('div');w.className='w '+(m.mine?'mine':'theirs');
+  const bubble=document.createElement('div');bubble.className='msg '+(m.mine?'me':'them');bubble.tabIndex=0;bubble.setAttribute('role','button');
+  if(m.reply&&msgs.has(m.reply)){const q=document.createElement('span');q.className='quote';q.textContent=msgs.get(m.reply).body;bubble.append(q)}
+  bubble.append(m.body);
+  bubble.onclick=()=>openActions(m.id);
+  bubble.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openActions(m.id)}};
+  const r=document.createElement('div');r.className='reacts';
+  w.append(bubble,r);msgs.set(m.id,{body:m.body,el:w,r});$('log').append(w);$('log').scrollTop=1e9;
+}
+function showReactions(list){
+  msgs.forEach((m,id)=>{const t=list.filter(x=>x.id===id).map(x=>x.emoji).join(' ');if(m.r.textContent!==t)m.r.textContent=t});
+}
 function add(text,cls){const d=document.createElement('div');d.className=cls==='sys'?'sys':'msg '+cls;d.textContent=text;$('log').append(d);$('log').scrollTop=1e9}
-function controls(open){$('text').disabled=$('send').disabled=!open;$('report').disabled=$('block').disabled=!room}
+function controls(open){if(!open){closeActions();setReply(null)}$('text').disabled=$('send').disabled=!open;$('report').disabled=$('block').disabled=!room}
 function searching(on){$('loading').hidden=!on;$('log').hidden=on}
 function stop(){run++;clearTimeout(timer)}
 async function find(){
-  stop();const me=run;room=null;last=0;$('log').textContent='';$('text').value='';controls(false);searching(true);$('next').disabled=true;
-  const name=$('name').value.trim(),year=new FormData($('join')).get('year');
+  stop();const me=run;room=null;last=0;$('log').textContent='';msgs.clear();$('text').value='';controls(false);searching(true);$('next').disabled=true;
+  const name=$('name').value.trim(),year=new FormData($('join')).get('year'),gender=new FormData($('join')).get('gender');
   $('who').textContent='Looking for someone…';
   try{await rpc('leave_chat')}catch(e){return fail(me,e)}
   if(me!==run)return;
   $('next').disabled=false;
   (async function look(){
     try{
-      const m=await rpc('find_chat',{p_nick:name,p_year:year});
+      const m=await rpc('find_chat',{p_nick:name,p_year:year,p_gender:gender});
       if(me!==run)return;
       if(m.waiting){timer=setTimeout(look,2000);return}
       room=m.room;searching(false);controls(true);
-      $('who').textContent='Chatting with '+m.nick+', '+m.year;add('You matched with '+m.nick+' ('+m.year+'). Say hi!','sys');
+      const info=[m.gender,m.year].filter(Boolean).join(', ');$('who').textContent=m.nick+' · '+info;add('You matched with '+m.nick+' ('+info+'). Say hi! Tap a message to react or reply.','sys');
       listen(me);
     }catch(e){fail(me,e)}
   })();
@@ -276,9 +315,10 @@ async function find(){
 function fail(me,e){if(me!==run)return;searching(false);$('next').disabled=false;add(e.message,'sys')}
 async function listen(me){
   try{
-    const d=await rpc('poll',{p_room:room,p_after:last});
+    const d=await rpc('chat_sync',{p_room:room,p_after:last});
     if(me!==run)return;
-    d.messages.forEach(m=>{if(m.id>last){last=m.id;add(m.body,m.mine?'me':'them')}});
+    d.messages.forEach(m=>{if(m.id>last){last=m.id;addMessage(m)}});
+    showReactions(d.reactions);
     if(d.ended){controls(false);$('who').textContent='Chat ended';add('The chat ended. Tap Next to find someone else.','sys');return}
   }catch(e){if(me!==run)return;if(e.status>=400&&e.status<500){controls(false);add(e.message,'sys');return}}
   timer=setTimeout(()=>listen(me),1500);
@@ -297,11 +337,12 @@ $('join').onsubmit=async e=>{
   $('start').disabled=false;
 };
 $('next').onclick=find;
+$('cancelreply').onclick=()=>setReply(null);
 $('end').onclick=goHome;
 $('form').onsubmit=async e=>{
   e.preventDefault();const t=$('text').value.trim();if(!t||!room||$('send').disabled)return;
-  $('text').value='';
-  try{await rpc('send_message',{p_room:room,p_body:t})}catch(err){$('text').value=t;add(err.message,'sys')}
+  const reply=replyTo;$('text').value='';setReply(null);
+  try{await rpc('send_message',{p_room:room,p_body:t,p_reply:reply})}catch(err){$('text').value=t;if(reply&&msgs.has(reply))setReply(reply);add(err.message,'sys')}
 };
 async function act(name,args,done){
   const me=run;
